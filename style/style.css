@@ -1,0 +1,17 @@
+/* It's not much css you don't need me to mark it up, im clocked out for today*/
+body {
+    font-family: 'Open Sans';
+    margin: 0;
+    padding: 0;
+    background-color: #f4f4f4;
+}
+.hidden { 
+    display: none !important;
+}
+#imageGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 20px;
+    margin: 20px;
+}
+
