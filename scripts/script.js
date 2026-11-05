@@ -1,39 +1,55 @@
-//Logic Variables
-const uploadLimit = 3; //IMAGE UPLOAD LIMIT
-const uploadedImages = []; //UPLOADED IMAGES ARRAY (might not be needed still working out)
+const images = [];
+const imageInput = document.getElementById("imageInput");
+const uploadStatus = document.getElementById("uploadLimitTxt");
+const imageGrid = document.getElementById("imageGrid");
 
+function renderImages() {
+    imageGrid.replaceChildren();
 
-//Markup Variables
-const imageInput = document.getElementById('imageInput'); //Link variable to html element
-const uploadLimitTxt = document.getElementById('uploadLimitTxt');
-const imageGrid = document.getElementById("image-grid");
-
-//Upload Limit Handler
-uploadLimitTxt.textContent = "Upload up to " + uploadLimit + " images";
-function uploadHandler() {
-    const currentAmt = imageGrid.querySelectorAll(".gridElement").length
-
-    //Hidden input class
-    if (currentAmt >= uploadLimit) {
-        imageInput.classList.add("hidden");
-    } else {
-        imageInput.classList.remove("hidden");
-    }
-}   
-
-//Event Listeners
-imageInput.addEventListener('change', function(event) { //Event listener for image input
-    const selectedFiles = event.target.files;
-
-    for (let i = 0; i < selectedFiles.length; i++) { //loop to find if sleced is more than max limit
-        const currentAmt = imageGrid.querySelectorAll(".gridElement").length
-        if (currentAmt >= uploadLimit) {
-            alert("Upload limit of " + uploadLimit + " images reached.");
-            break;
-        }
+    if (!images.length) {
+        imageGrid.textContent = "No images selected yet.";
+        imageGrid.classList.add("empty-state");
+        return;
     }
 
-    //UNFINISHED: Add code to display images, 
+    imageGrid.classList.remove("empty-state");
+    images.forEach(({ file, url }, index) => {
+        const card = document.createElement("article");
+        card.className = "gridElement image-card";
+        card.innerHTML = `
+            <img class="image-preview" src="${url}" alt="">
+            <div class="image-details">
+                <span class="image-name"></span>
+                <button class="remove-image" type="button">Remove</button>
+            </div>`;
+        card.querySelector("img").alt = file.name;
+        card.querySelector(".image-name").textContent = file.name;
+        card.querySelector(".remove-image").setAttribute("aria-label", `Remove ${file.name}`);
+        card.querySelector(".remove-image").addEventListener("click", () => {
+            URL.revokeObjectURL(images[index].url);
+            images.splice(index, 1);
+            renderImages();
+            updateStatus();
+        });
+        imageGrid.append(card);
+    });
+}
 
-    uploadHandler();
-}); //image input and limit function called
+function updateStatus(message) {
+    uploadStatus.textContent = message || `${images.length} image${images.length === 1 ? "" : "s"} selected.`;
+}
+
+imageInput.addEventListener("change", () => {
+    const files = Array.from(imageInput.files);
+    const imageFiles = files.filter(file => file.type.startsWith("image/"));
+
+    images.push(...imageFiles.map(file => ({ file, url: URL.createObjectURL(file) })));
+    renderImages();
+
+    const skipped = files.length - imageFiles.length;
+    updateStatus(skipped ? `${skipped} non-image file${skipped === 1 ? "" : "s"} skipped.` : "");
+    imageInput.value = "";
+});
+
+updateStatus("Choose image files from your device.");
+renderImages();
