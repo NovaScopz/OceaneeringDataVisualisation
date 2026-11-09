@@ -13,7 +13,7 @@
         <main class="page-shell">
             <header class="topbar">
                 <span class="brand-name">Oceaneering</span>
-                <span class="topbar-label">Data visualization</span>
+                <span class="topbar-label">Image Comparison</span>
             </header>
 
             <section class="intro">
@@ -23,12 +23,12 @@
 
             <section class="workspace" aria-label="Image comparison workspace">
                 <div class="upload-panel">
-                    <p class="upload-copy">Select image files from your device.</p>
+                    <p id="uploadLimitTxt" class="upload-copy" role="status" aria-live="polite">Select image files from your device.</p>
                     <label class="upload-button" id="uploadButton" for="imageInput">
                         Choose images…
                     </label>
                     <input type="file" id="imageInput" accept="image/*" multiple aria-label="Choose images to compare">
-                    <small id="uploadLimitTxt" class="upload-hint" role="status" aria-live="polite"></small>
+                    <!--<small id="uploadLimitTxt" class="upload-hint" role="status" aria-live="polite"></small> <-- DECPRECIATED: Use the upload-copy paragraph above instead, REMOVE WHEN IT WORKS -->
                 </div>
 
                 <div id="imageGrid" aria-live="polite"></div>

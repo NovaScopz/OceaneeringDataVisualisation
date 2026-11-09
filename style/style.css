@@ -1,7 +1,7 @@
 :root {
-    font-family: Arial, Helvetica, sans-serif;
-    color: #202a30;
-    background: #f5f7f8;
+    font-family: "Roboto", sans-serif; /* client specified styling */
+    color: #FFFFFF;
+    background: #111111;
     font-synthesis: none;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
@@ -33,17 +33,17 @@ input {
     min-height: 64px;
     align-items: center;
     justify-content: space-between;
-    border-bottom: 1px solid #dce2e5;
+    border-bottom: 1px solid #30AEDB;
 }
 
 .brand-name {
-    color: #153b52;
-    font-size: 15px;
+    color: #0093C9;
+    font-size: 32px;
     font-weight: 700;
 }
 
 .topbar-label {
-    color: #65737b;
+    color: #30AEDB;
     font-size: 13px;
 }
 
@@ -53,15 +53,24 @@ input {
 
 .intro h1 {
     margin: 0 0 7px;
-    color: #1b2b34;
+    color: #FFFFFFDE;
     font-size: clamp(25px, 3vw, 32px);
     font-weight: 600;
     letter-spacing: -0.035em;
 }
 
+.roboto { /* client specified font */
+  font-family: "Roboto", sans-serif;
+  font-optical-sizing: auto;
+    font-weight: 200;
+  font-style: normal;
+  font-variation-settings:
+    "wdth" 100;
+}
+
 .intro-copy {
     margin: 0;
-    color: #58676f;
+    color: #ffffff99;
     font-size: 15px;
     line-height: 1.5;
 }
@@ -76,46 +85,54 @@ input {
     align-items: center;
     gap: 16px;
     padding: 16px 18px;
-    border: 1px solid #d9e0e3;
+    border: 1px solid #0093C9;
     border-radius: 6px;
-    background: #fff;
+    background: #30AEDB;
 }
 
 .upload-copy {
     flex: 1;
     margin: 0;
-    color: #58676f;
+    color: #000000de;
     font-size: 14px;
 }
 
 .upload-button {
-    display: inline-flex;
     min-height: 38px;
     align-items: center;
     justify-content: center;
     padding: 0 14px;
-    border: 1px solid #174b68;
+    border: 1px solid #00000061;
     border-radius: 4px;
-    color: #fff;
-    background: #174b68;
+    color: #30AEDB;
+    background: #00DF3C;
     cursor: pointer;
+    gap: 1rem;
     font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
     font-weight: 600;
-    transition: background-color 120ms ease;
+    color: #000000de;
+    
 }
 
 .upload-button[hidden] {
     display: none;
+    margin-left: auto;
 }
 
 .upload-button:hover {
-    background: #103b54;
+    background: #85faa4;
+    margin-left: auto;
 }
 
 .upload-button:focus-visible,
 .remove-image:focus-visible {
     outline: 2px solid #2378a3;
     outline-offset: 2px;
+    margin-left: auto;
 }
 
 #imageInput {
@@ -130,8 +147,8 @@ input {
 
 .upload-hint {
     max-width: 230px;
-    color: #58676f;
-    font-size: 12px;
+    color: #00000061;
+    font-size: 13px;
     line-height: 1.4;
 }
 
@@ -187,17 +204,17 @@ input {
 }
 
 .remove-image:hover {
-    border-color: #9e3b35;
-    color: #9e3b35;
+    border-color: #B00020;
+    color: #B00020;
 }
 
 .empty-state {
     grid-column: 1 / -1;
     padding: 22px 18px;
-    border: 1px solid #d9e0e3;
+    border: 1px solid #0093C9;
     border-radius: 6px;
-    color: #65737b;
-    background: #fff;
+    color: #000000de;
+    background: #30AEDB;
     font-size: 14px;
 }
 
