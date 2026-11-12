@@ -3,36 +3,350 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <meta name="theme-color" content="#f5f7f8">
-        <title>Image Comparison | Oceaneering</title>
+        <meta name="theme-color" content="#111111">
+        <title>3D Scan & E57 Comparison | Oceaneering</title>
         <link rel="stylesheet" href="../style/style.css">
+        <!-- Core modules: E57 & Point Cloud Parser, Comparison Engine, WebGL Viewer, Main UI Script -->
+        <script src="../scripts/e57-parser.js" defer></script>
+        <script src="../scripts/comparison-engine.js" defer></script>
+        <script src="../scripts/point-cloud-viewer.js" defer></script>
         <script src="../scripts/script.js" defer></script>
     </head>
 
     <body>
         <main class="page-shell">
+            <!-- TOPBAR -->
             <header class="topbar">
-                <span class="brand-name">Oceaneering</span>
-                <span class="topbar-label">Image Comparison</span>
+                <div class="topbar-left">
+                    <span class="brand-name">Oceaneering</span>
+                    <span class="topbar-label">3D Scan & E57 Asset Comparison</span>
+                </div>
+                <div class="topbar-actions">
+                    <button id="btnDemoScans" class="action-btn demo-btn" title="Load sample subsea flange baseline (2021) and rescan (2024)">
+                        ✦ Load Demo Scans
+                    </button>
+                    <button id="btnGenerateReport" class="action-btn report-btn" title="Generate printable asset integrity report">
+                        📋 Maintenance Report
+                    </button>
+                </div>
             </header>
 
+            <!-- NAVIGATION TABS -->
+            <nav class="nav-tabs" role="tablist" aria-label="Comparison modes">
+                <button class="tab-btn active" data-tab="archive" role="tab" aria-selected="true" id="tab-archive">
+                    Scan Archive <span id="archiveCountBadge" class="tab-badge">0</span>
+                </button>
+                <button class="tab-btn" data-tab="side-by-side" role="tab" aria-selected="false" id="tab-side-by-side">
+                    Side-by-Side 3D
+                </button>
+                <button class="tab-btn" data-tab="overlay" role="tab" aria-selected="false" id="tab-overlay">
+                    3D Overlay & Blend
+                </button>
+                <button class="tab-btn" data-tab="heatmap" role="tab" aria-selected="false" id="tab-heatmap">
+                    Degradation Heatmap
+                </button>
+                <button class="tab-btn" data-tab="slice" role="tab" aria-selected="false" id="tab-slice">
+                    Cross-Section Slice
+                </button>
+            </nav>
+
+            <!-- INTRO SECTION -->
             <section class="intro">
-                <h1>Scan Archive</h1>
-                <p class="intro-copy">Upload Scan</p>
+                <h1 id="pageTitle">Scan Archive & Data Ingestion</h1>
+                <p id="pageSubtitle" class="intro-copy">Upload ASTM E57 point clouds, LiDAR scans, or historical rescans to compare material integrity over time.</p>
             </section>
 
-            <section class="workspace" aria-label="Image comparison workspace">
-                <div class="upload-panel">
-                    <p id="uploadLimitTxt" class="upload-copy" role="status" aria-live="polite">Select image files from your device.</p>
-                    <label class="upload-button" id="uploadButton" for="imageInput">
-                        Choose images…
+            <!-- TAB 1: SCAN ARCHIVE & UPLOAD -->
+            <section id="panel-archive" class="view-panel active" aria-labelledby="tab-archive">
+                <div class="upload-panel" id="uploadDropZone">
+                    <p id="uploadLimitTxt" class="upload-copy" role="status" aria-live="polite">
+                        Drag and drop <strong>.e57</strong> point clouds, <strong>.ply</strong>, <strong>.xyz</strong>, or images from your device.
+                    </p>
+                    <label class="upload-button" id="uploadButton" for="imageInput" title="Choose scans or images to upload">
+                        Choose scans…
                     </label>
-                    <input type="file" id="imageInput" accept="image/*" multiple aria-label="Choose images to compare">
-                    <!--<small id="uploadLimitTxt" class="upload-hint" role="status" aria-live="polite"></small> <-- DECPRECIATED: Use the upload-copy paragraph above instead, REMOVE WHEN IT WORKS -->
+                    <input type="file" id="imageInput" accept=".e57,.ply,.xyz,.pts,.las,.json,image/*" multiple aria-label="Choose scans to compare">
                 </div>
 
+                <!-- Upload Progress -->
+                <div id="uploadProgress" class="progress-bar-container">
+                    <div id="uploadProgressFill" class="progress-bar-fill"></div>
+                </div>
+
+                <!-- Comparison Selection Banner -->
+                <div id="comparisonBanner" class="comparison-banner" style="display: none;">
+                    <div class="comparison-selection-text">
+                        Active Comparison:
+                        <span id="bannerBaselineTxt" class="selection-tag tag-baseline">Baseline (Scan A): None</span>
+                        vs
+                        <span id="bannerRescanTxt" class="selection-tag tag-rescan">Rescan (Scan B): None</span>
+                        <span id="bannerTimeDelta" style="margin-left: 8px; color: #ffffff99;"></span>
+                    </div>
+                    <button id="bannerCompareBtn" class="quick-compare-btn">Open Comparison View →</button>
+                </div>
+
+                <!-- Cards Grid -->
                 <div id="imageGrid" aria-live="polite"></div>
             </section>
+
+            <!-- TAB 2: SIDE-BY-SIDE 3D COMPARISON -->
+            <section id="panel-side-by-side" class="view-panel" aria-labelledby="tab-side-by-side">
+                <div class="viewport-toolbar">
+                    <div class="toolbar-group">
+                        <label class="toolbar-label">Scan A:</label>
+                        <select id="selectScanA" class="tool-btn" style="background:#1a252b; color:#30AEDB; font-weight:700;"></select>
+
+                        <label class="toolbar-label" style="margin-left: 10px;">Scan B:</label>
+                        <select id="selectScanB" class="tool-btn" style="background:#2b1d18; color:#FF9100; font-weight:700;"></select>
+                    </div>
+
+                    <div class="toolbar-group">
+                        <label class="slider-group">
+                            <input type="checkbox" id="chkSyncCameras" checked>
+                            <span>Sync Cameras</span>
+                        </label>
+
+                        <div class="slider-group">
+                            <span>Point Size:</span>
+                            <input type="range" id="rngPointSizeSide" min="1" max="8" step="0.5" value="2.5">
+                        </div>
+
+                        <button class="tool-btn" data-preset="iso" title="Isometric view">Iso</button>
+                        <button class="tool-btn" data-preset="front" title="Front view">Front</button>
+                        <button class="tool-btn" data-preset="top" title="Top view">Top</button>
+                        <button class="tool-btn" data-preset="side" title="Side view">Side</button>
+                        <button class="tool-btn" data-preset="reset" title="Reset camera view">Reset</button>
+                    </div>
+                </div>
+
+                <div class="split-view-container">
+                    <div class="viewport-half">
+                        <canvas id="canvasA" class="viewport-canvas"></canvas>
+                        <div class="viewport-overlay-info">
+                            <div id="infoTitleA" class="vp-title">Scan A (Baseline)</div>
+                            <div id="infoMetaA" class="vp-sub">0 points</div>
+                        </div>
+                    </div>
+                    <div class="viewport-half">
+                        <canvas id="canvasB" class="viewport-canvas"></canvas>
+                        <div class="viewport-overlay-info rescan-info">
+                            <div id="infoTitleB" class="vp-title">Scan B (Rescan)</div>
+                            <div id="infoMetaB" class="vp-sub">0 points</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 3: 3D OVERLAY & BLEND -->
+            <section id="panel-overlay" class="view-panel" aria-labelledby="tab-overlay">
+                <div class="viewport-toolbar">
+                    <div class="toolbar-group">
+                        <span class="toolbar-label" style="color: #30AEDB;">● Scan A (Cyan)</span>
+                        <label class="slider-group" style="margin-left: 10px;">
+                            <input type="checkbox" id="chkVisibleA" checked> Visible
+                        </label>
+
+                        <span class="toolbar-label" style="color: #FF6B35; margin-left: 16px;">● Scan B (Amber)</span>
+                        <label class="slider-group">
+                            <input type="checkbox" id="chkVisibleB" checked> Visible
+                        </label>
+
+                        <div class="slider-group" style="margin-left: 14px;">
+                            <span>Scan B Opacity:</span>
+                            <input type="range" id="rngOpacityB" min="0" max="1" step="0.05" value="0.75">
+                            <span id="lblOpacityBVal">75%</span>
+                        </div>
+                    </div>
+
+                    <div class="toolbar-group">
+                        <div class="slider-group">
+                            <span>Point Size:</span>
+                            <input type="range" id="rngPointSizeOverlay" min="1" max="8" step="0.5" value="2.5">
+                        </div>
+                        <button class="tool-btn" data-preset-overlay="iso">Iso</button>
+                        <button class="tool-btn" data-preset-overlay="front">Front</button>
+                        <button class="tool-btn" data-preset-overlay="top">Top</button>
+                        <button class="tool-btn" data-preset-overlay="side">Side</button>
+                        <button class="tool-btn" data-preset-overlay="reset">Reset</button>
+                    </div>
+                </div>
+
+                <div class="single-viewport-container">
+                    <canvas id="canvasOverlay" class="viewport-canvas"></canvas>
+                    <div class="viewport-overlay-info">
+                        <div class="vp-title">3D Overlay Superimposition</div>
+                        <div class="vp-sub">Comparing physical geometric shift and boundary clearance</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 4: SURFACE DEGRADATION HEATMAP -->
+            <section id="panel-heatmap" class="view-panel" aria-labelledby="tab-heatmap">
+                <!-- Metrics HUD -->
+                <div class="metrics-hud-grid">
+                    <div class="metric-card">
+                        <span class="metric-label">Scan Interval</span>
+                        <span id="hudScanInterval" class="metric-value">3.3 Yrs</span>
+                        <span id="hudScanDates" class="metric-sub">2021-06 → 2024-10</span>
+                    </div>
+                    <div class="metric-card">
+                        <span class="metric-label">Max Wall Loss</span>
+                        <span id="hudMaxLoss" class="metric-value" style="color: #FF1744;">14.5 mm</span>
+                        <span class="metric-sub">Localized pitting corrosion</span>
+                    </div>
+                    <div class="metric-card">
+                        <span class="metric-label">Mean Surface Wear</span>
+                        <span id="hudMeanWear" class="metric-value" style="color: #FF9100;">4.8 mm</span>
+                        <span id="hudAnnualRate" class="metric-sub">1.45 mm / year</span>
+                    </div>
+                    <div class="metric-card">
+                        <span class="metric-label">Integrity Status</span>
+                        <div id="hudStatusBadge" class="status-badge-val" style="background: rgba(255,23,68,0.2); color: #FF1744; border: 1px solid #FF1744;">
+                            SCHEDULE MAINTENANCE
+                        </div>
+                        <span id="hudAreaCritical" class="metric-sub">18.4% surface degraded</span>
+                    </div>
+                </div>
+
+                <div class="viewport-toolbar">
+                    <div class="toolbar-group">
+                        <div class="slider-group">
+                            <span>Deviation Threshold (Filter):</span>
+                            <input type="range" id="rngToleranceFilter" min="0" max="15" step="0.5" value="0">
+                            <span id="lblToleranceVal">All Points</span>
+                        </div>
+                    </div>
+
+                    <div class="toolbar-group">
+                        <div class="slider-group">
+                            <span>Point Size:</span>
+                            <input type="range" id="rngPointSizeHeatmap" min="1" max="8" step="0.5" value="3.0">
+                        </div>
+                        <button class="tool-btn" data-preset-heatmap="iso">Iso</button>
+                        <button class="tool-btn" data-preset-heatmap="front">Front</button>
+                        <button class="tool-btn" data-preset-heatmap="top">Top</button>
+                        <button class="tool-btn" data-preset-heatmap="side">Side</button>
+                        <button class="tool-btn" data-preset-heatmap="reset">Reset</button>
+                    </div>
+                </div>
+
+                <div class="single-viewport-container">
+                    <canvas id="canvasHeatmap" class="viewport-canvas"></canvas>
+
+                    <!-- Heatmap Legend -->
+                    <div class="heatmap-legend-card">
+                        <div class="legend-title">Material Loss (mm)</div>
+                        <div class="legend-scale-bar"></div>
+                        <div class="legend-labels">
+                            <span>0 mm</span>
+                            <span>2 mm</span>
+                            <span>6 mm</span>
+                            <span>10+ mm</span>
+                        </div>
+                        <div class="legend-items">
+                            <div class="legend-item-row">
+                                <span class="legend-swatch" style="background: #0093C9;"></span>
+                                <span>Nominal (&lt; 2 mm)</span>
+                            </div>
+                            <div class="legend-item-row">
+                                <span class="legend-swatch" style="background: #FFD600;"></span>
+                                <span>Minor Wear (2 - 6 mm)</span>
+                            </div>
+                            <div class="legend-item-row">
+                                <span class="legend-swatch" style="background: #FF9100;"></span>
+                                <span>Moderate Loss (6 - 10 mm)</span>
+                            </div>
+                            <div class="legend-item-row">
+                                <span class="legend-swatch" style="background: #FF1744;"></span>
+                                <span>Critical Degradation (&gt; 10 mm)</span>
+                            </div>
+                        </div>
+
+                        <!-- Surface distribution progress -->
+                        <div class="surface-distrib-bar" title="Surface area degradation breakdown">
+                            <div id="distribNominal" class="distrib-segment" style="width: 50%; background: #0093C9;"></div>
+                            <div id="distribMinor" class="distrib-segment" style="width: 20%; background: #FFD600;"></div>
+                            <div id="distribModerate" class="distrib-segment" style="width: 15%; background: #FF9100;"></div>
+                            <div id="distribCritical" class="distrib-segment" style="width: 15%; background: #FF1744;"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 5: CROSS-SECTION SLICE -->
+            <section id="panel-slice" class="view-panel" aria-labelledby="tab-slice">
+                <div class="viewport-toolbar">
+                    <div class="toolbar-group">
+                        <label class="toolbar-label">Cutting Axis:</label>
+                        <button class="tool-btn active" data-axis="z">Z-Axis (Length)</button>
+                        <button class="tool-btn" data-axis="y">Y-Axis (Vertical)</button>
+                        <button class="tool-btn" data-axis="x">X-Axis (Transverse)</button>
+                        <button class="tool-btn" data-axis="none">None</button>
+
+                        <div class="slider-group" style="margin-left: 14px;">
+                            <span>Plane Position:</span>
+                            <input type="range" id="rngClipPosition" min="-1" max="1" step="0.02" value="0.1">
+                            <span id="lblClipVal">+0.10m</span>
+                        </div>
+                    </div>
+
+                    <div class="toolbar-group">
+                        <div class="slider-group">
+                            <span>Point Size:</span>
+                            <input type="range" id="rngPointSizeSlice" min="1" max="8" step="0.5" value="3.0">
+                        </div>
+                        <button class="tool-btn" data-preset-slice="front">Front Cut</button>
+                        <button class="tool-btn" data-preset-slice="side">Side Cut</button>
+                        <button class="tool-btn" data-preset-slice="iso">Iso</button>
+                        <button class="tool-btn" data-preset-slice="reset">Reset</button>
+                    </div>
+                </div>
+
+                <div class="single-viewport-container">
+                    <canvas id="canvasSlice" class="viewport-canvas"></canvas>
+                    <div class="viewport-overlay-info">
+                        <div class="vp-title">Interactive Cross-Section Slicing Plane</div>
+                        <div class="vp-sub">Slice through pipe & flange geometry to visually gauge internal wall thinning</div>
+                    </div>
+                </div>
+            </section>
         </main>
+
+        <!-- MODAL 1: METADATA INSPECTOR -->
+        <div id="metadataModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="metaModalTitle">
+            <div class="modal-dialog">
+                <div class="modal-header">
+                    <h2 id="metaModalTitle" class="modal-title">ASTM E57 Scan Metadata</h2>
+                    <button id="closeMetaModal" class="modal-close-btn" aria-label="Close modal">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div id="metaSummaryContent"></div>
+                    <div>
+                        <strong style="color: #30AEDB;">Embedded XML Structure:</strong>
+                        <pre id="metaXmlContent" class="code-block"></pre>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button id="btnDismissMeta" class="tool-btn active">Close</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODAL 2: ASSET INTEGRITY & MAINTENANCE REPORT -->
+        <div id="reportModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="reportModalTitle">
+            <div class="modal-dialog" style="max-width: 820px;">
+                <div class="modal-header">
+                    <h2 id="reportModalTitle" class="modal-title">Oceaneering Asset Integrity & Maintenance Report</h2>
+                    <button id="closeReportModal" class="modal-close-btn" aria-label="Close modal">&times;</button>
+                </div>
+                <div class="modal-body" id="reportContentArea">
+                    <!-- Dynamically populated report content -->
+                </div>
+                <div class="modal-footer">
+                    <button id="btnPrintReport" class="action-btn demo-btn">🖨 Print / Save PDF</button>
+                    <button id="btnDismissReport" class="tool-btn">Close</button>
+                </div>
+            </div>
+        </div>
     </body>
 </html>
