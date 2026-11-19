@@ -45,12 +45,12 @@ A local-first, zero-dependency HTML5/WebGL application engineered for **Oceaneer
 
 ## 🚀 How to Run
 
-1. Open `pages/interactionpg.html` in any modern web browser (Google Chrome, Microsoft Edge, Mozilla Firefox, Safari).
+1. Open `index.html` in any modern web browser (Google Chrome, Microsoft Edge, Mozilla Firefox, Safari). It forwards to the rigs page.
 2. Or serve locally with any standard lightweight HTTP server:
    ```bash
    # Using Python:
    python -m http.server 8080
-   # Then visit http://localhost:8080/pages/interactionpg.html
+   # Then visit http://localhost:8080/
    ```
 3. Click **"✦ Load Demo Scans"** to immediately test all comparison modes, or drag and drop your own `.e57` files into the upload area!
 

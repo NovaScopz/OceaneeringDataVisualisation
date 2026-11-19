@@ -1,15 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
-<link rel="stylesheet" href="../style/style.css">
-<script src="../scripts/script.js" defer></script>
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#111111">
     <title>Rig parts | Oceaneering</title>
-    <link rel="stylesheet" href="style/style.css">
-    <script src="scripts/script.js" defer></script>
+    <link rel="stylesheet" href="../style/style.css">
+    <script src="../rigs/rigs.js" defer></script>
+    <script src="../scripts/parts-catalog.js" defer></script>
 </head>
 
 <body data-page="parts">
@@ -20,21 +18,13 @@
         <section class="intro">
             <div>
                 <h1 id="heading">Rig parts</h1>
-                <p class="intro-copy" id="intro"></p>
-            </div><button id="addButton" class="primary" hidden></button>
+                <p class="intro-copy" id="intro">Choose a part to open the scan viewer.</p>
+            </div>
         </section>
         <p id="status" role="status" aria-live="polite"></p>
         <section id="content" aria-label="Rig parts"></section>
         <footer>Scan Archive <span>Local prototype</span></footer>
     </main>
-    <dialog id="addDialog">
-        <form id="addForm">
-            <h2 id="dialogTitle">Add rig</h2><label for="itemName">Name</label><input id="itemName" maxlength="80"
-                required autocomplete="off">
-            <div class="dialog-actions"><button type="button" id="cancel">Cancel</button><button class="primary"
-                    type="submit">Add</button></div>
-        </form>
-    </dialog>
 </body>
 
 </html>

@@ -6,6 +6,8 @@
         <meta name="theme-color" content="#111111">
         <title>3D Scan & E57 Comparison | Oceaneering</title>
         <link rel="stylesheet" href="../style/style.css">
+        <script src="../rigs/rigs.js" defer></script>
+        <script src="../scripts/selection-context.js" defer></script>
         <!-- Core modules: E57 & Point Cloud Parser, Comparison Engine, WebGL Viewer, Main UI Script -->
         <script src="../scripts/e57-parser.js" defer></script>
         <script src="../scripts/comparison-engine.js" defer></script>
@@ -18,7 +20,7 @@
             <!-- TOPBAR -->
             <header class="topbar">
                 <div class="topbar-left">
-                    <span class="brand-name">Oceaneering</span>
+                    <a class="brand-name" href="index.html">Oceaneering</a>
                     <span class="topbar-label">3D Scan & E57 Asset Comparison</span>
                 </div>
                 <div class="topbar-actions">
@@ -55,6 +57,7 @@
                 <h1 id="pageTitle">Scan Archive & Data Ingestion</h1>
                 <p id="pageSubtitle" class="intro-copy">Upload ASTM E57 point clouds, LiDAR scans, or historical rescans to compare material integrity over time.</p>
             </section>
+            <p id="selectionContext" class="intro-copy" hidden></p>
 
             <!-- TAB 1: SCAN ARCHIVE & UPLOAD -->
             <section id="panel-archive" class="view-panel active" aria-labelledby="tab-archive">
