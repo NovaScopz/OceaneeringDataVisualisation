@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta name="theme-color" content="#111111">
+        <title>Difference Heatmap | Oceaneering</title>
+        <link rel="stylesheet" href="../style/style.css">
+        <script src="../scripts/e57-parser.js" defer></script>
+        <script src="../scripts/point-cloud-viewer.js" defer></script>
+        <script src="../scripts/heatmap.js" defer></script>
+    </head>
+
+    <body>
+        <main class="page-shell">
+            <header class="topbar">
+                <div class="topbar-left">
+                    <span class="brand-name">Oceaneering</span>
+                    <span class="topbar-label">Scan Difference Heatmap</span>
+                </div>
+                <div class="topbar-right">
+                    <a href="interactionpg.html" class="topbar-link">← Back to Archive</a>
+                </div>
+            </header>
+
+            <section class="intro">
+                <h1>Degradation Heatmap</h1>
+                <p class="intro-copy">Compare two scans to highlight surface differences and material wear.</p>
+            </section>
+
+            <!-- selection panel -->
+            <section class="heatmap-controls-panel">
+                <div class="picker-row">
+                    <div class="picker-box">
+                        <label class="picker-label">Scan 1 (Baseline):</label>
+                        <input type="file" id="fileInputA" accept=".e57,.ply,.xyz,.pts">
+                        <div id="statusA" class="picker-status">No file selected</div>
+                    </div>
+
+                    <div class="picker-box">
+                        <label class="picker-label">Scan 2 (Rescan):</label>
+                        <input type="file" id="fileInputB" accept=".e57,.ply,.xyz,.pts">
+                        <div id="statusB" class="picker-status">No file selected</div>
+                    </div>
+
+                    <div class="picker-action">
+                        <button id="btnRun" class="run-btn" type="button">Generate Heatmap</button>
+                        <div id="runStatus" class="picker-status"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3d viewport with legend -->
+            <section class="heatmap-viewport-section">
+                <div class="viewport-toolbar">
+                    <div class="toolbar-group">
+                        <span class="tool-label">View Controls:</span>
+                    </div>
+
+                    <div class="toolbar-group">
+                        <div class="tool-slider">
+                            <span>Point Size:</span>
+                            <input type="range" id="rngPointSize" min="1" max="6" step="0.5" value="2.5">
+                        </div>
+                        <button id="btnReset" class="tool-btn" type="button">Reset View</button>
+                    </div>
+                </div>
+
+                <div class="single-viewport-box">
+                    <canvas id="heatmapCanvas" class="viewport-canvas"></canvas>
+
+                    <!-- simple color legend -->
+                    <div class="simple-legend">
+                        <div class="legend-text">Difference / Wear:</div>
+                        <div class="legend-gradient"></div>
+                        <div class="legend-scale">
+                            <span>Low (Nominal)</span>
+                            <span>Moderate</span>
+                            <span>High (Wear)</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </body>
+</html>
