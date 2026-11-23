@@ -282,3 +282,11 @@ SAMPLES FOLDER (samples/):
     * resize()
     * clear()
 ================================================================================
+
+# AI Usage:
+
+- .e57 Interpreter is cowritten with AI 
+
+- frontend Manually written and only debuged with the use of Gemini 3.8
+
+- commenting on ai generated code is understood with the help of AI but written and checked manually
