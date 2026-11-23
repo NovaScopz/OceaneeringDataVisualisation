@@ -188,7 +188,7 @@ async function handleFiles(files) {
                 addScan(parsed);
                 added++;
             } else if (f.type.startsWith("image/")) {
-                // simple 2d image support
+                //simple 2d image support
                 const url = URL.createObjectURL(f);
                 const imgScan = {
                     id: `img-${Date.now()}-${i}`,
@@ -229,7 +229,7 @@ function addScan(s) {
     }
 }
 
-// render cards in archive grid
+//render cards in archive grid
 function renderGrid() {
     scanGrid.replaceChildren();
     archiveCount.textContent = scans.length;
@@ -279,7 +279,7 @@ function renderGrid() {
             });
         }
 
-        // badge
+        //badge
         const badge = document.createElement("span");
         badge.className = "format-badge";
         badge.textContent = s.format || "E57";
@@ -351,7 +351,7 @@ function setRightScan(s) {
     updateViewports();
 }
 
-// remove scan
+//remove scan
 function removeScan(id) {
     const idx = scans.findIndex(s => s.id === id);
     if (idx >= 0) {
