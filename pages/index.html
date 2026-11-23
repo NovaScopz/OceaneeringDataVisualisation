@@ -1,19 +1,216 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#111111">
     <title>Rigs | Oceaneering</title>
     <link rel="stylesheet" href="../style/style.css">
+    <style>
+        #breadcrumbs {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding-top: 25px;
+            color: #ffffff99;
+            font-size: 13px;
+        }
+
+        #breadcrumbs a {
+            color: #30aedb;
+            text-decoration: none;
+        }
+
+        #breadcrumbs a:hover {
+            text-decoration: underline;
+        }
+
+        a.brand-name {
+            text-decoration: none;
+        }
+
+        body[data-page="index"] .intro {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        body[data-page="index"] .primary {
+            min-height: 38px;
+            padding: 10px 14px;
+            border: 1px solid #00000061;
+            border-radius: 4px;
+            background: #00df3c;
+            color: #000000de;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        body[data-page="index"] .primary:hover {
+            background: #85faa4;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+            gap: 20px;
+        }
+
+        .tile {
+            display: block;
+            overflow: hidden;
+            border: 1px solid #0093c9;
+            border-radius: 6px;
+            background: #191e21;
+            color: #ffffff;
+            text-decoration: none;
+        }
+
+        .tile:hover {
+            border-color: #30aedb;
+            box-shadow: 0 0 0 1px #30aedb;
+        }
+
+        .tile-picture {
+            display: grid;
+            height: 155px;
+            width: 100%;
+            object-fit: cover;
+            place-items: center;
+            background: #202b30;
+            color: #30aedb;
+        }
+
+        .tile-picture svg {
+            width: 70px;
+            height: 70px;
+        }
+
+        .tile-details {
+            padding: 16px;
+        }
+
+        .tile h2 {
+            margin: 0 0 8px;
+            font-size: 16px;
+            font-weight: 600;
+            color: #ffffff;
+        }
+
+        .tile p {
+            margin: 0;
+            color: #ffffff99;
+            font-size: 13px;
+        }
+
+        body[data-page="index"] #status {
+            margin: 0 0 20px;
+            color: #30aedb;
+            font-size: 14px;
+        }
+
+        body[data-page="index"] #status:empty {
+            display: none;
+        }
+
+        #addDialog {
+            width: min(420px, calc(100% - 32px));
+            padding: 24px;
+            border: 1px solid #0093c9;
+            border-radius: 6px;
+            background: #191e21;
+            color: #ffffff;
+        }
+
+        #addDialog::backdrop {
+            background: #000a;
+        }
+
+        #addDialog h2 {
+            margin-top: 0;
+            font-size: 22px;
+        }
+
+        #addDialog label {
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        #addDialog input {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid #49545a;
+            border-radius: 4px;
+            background: #202528;
+            color: #ffffff;
+        }
+
+        #addDialog button {
+            padding: 10px 14px;
+            border: 1px solid #49545a;
+            border-radius: 4px;
+            background: #202528;
+            color: #ffffff;
+            cursor: pointer;
+        }
+
+        .dialog-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 24px;
+        }
+
+        body[data-page="index"] a:focus-visible,
+        body[data-page="index"] button:focus-visible,
+        #addDialog input:focus-visible {
+            outline: 2px solid #30aedb;
+            outline-offset: 4px;
+        }
+
+        body[data-page="index"] [hidden] {
+            display: none !important;
+        }
+
+        body[data-page="index"] footer {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 56px;
+            padding: 20px 0;
+            border-top: 1px solid #28353b;
+            color: #ffffff66;
+            font-size: 12px;
+        }
+
+        @media (max-width: 600px) {
+            body[data-page="index"] .intro {
+                align-items: flex-start;
+            }
+
+            .cards {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 12px;
+            }
+
+            .tile-picture {
+                height: 120px;
+            }
+        }
+    </style>
     <script src="../rigs/rigs.js" defer></script>
     <script src="../scripts/catalog.js" defer></script>
 </head>
 
 <body data-page="index">
     <main class="page-shell">
-        <header class="topbar"><a class="brand-name" href="index.html">Oceaneering</a><span class="topbar-label">Image
-                Comparison</span></header>
+        <header class="topbar">
+            <a class="brand-name" href="index.html">Oceaneering</a>
+            <span class="topbar-label">Image Comparison</span>
+        </header>
         <nav aria-label="Breadcrumb" id="breadcrumbs"></nav>
         <section class="intro">
             <div>
