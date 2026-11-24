@@ -290,3 +290,5 @@ SAMPLES FOLDER (samples/):
 - frontend Manually written and only debuged with the use of Gemini 3.8
 
 - commenting on ai generated code is understood with the help of AI but written and checked manually
+
+- File handling was heavily assisted using ChatGPT-6.1
