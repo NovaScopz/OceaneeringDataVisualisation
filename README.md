@@ -291,4 +291,24 @@ SAMPLES FOLDER (samples/):
 
 - commenting on ai generated code is understood with the help of AI but written and checked manually
 
-- File handling was heavily assisted using ChatGPT-6.1
+- File handling was heavily assisted using ChatGPT-6.1 through ideas and bug fixing
+
+================================================================================
+
+# References:
+
+- The following libraries was used to help me create the local server and file-handling:
+
+https://docs.python.org/3/library/http.server.html - I used it for threadingHTTPServer, the SimpleHTTPRequestHnadler and also the GET/POST requests in server.py
+
+https://docs.python.org/3/library/json.html - This helped with json.loads() and the json.dumps functions for reading and saving catalog.json
+
+https://docs.python.org/3/library/pathlib.html - This was used to help constructing paths and creating the scan folders and reading/writing to local files
+
+https://docs.python.org/3.14/library/os.html#os.replace - I used this to help me replace the catalog after writing a complete temporary file
+
+https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch - This was used to help make the part reading the catalog, submitting rig/part details and fetching saved scans
+
+https://developer.mozilla.org/en-US/docs/Web/API/XMLHttpRequest/upload - this was used to help tracking the upload progress for percentage shown while saving scans
+
+https://developer.mozilla.org/en-US/docs/Web/API/File - this helped me work through working with selected files and passing the fetched scans into the existing file handler
