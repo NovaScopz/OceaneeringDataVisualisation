@@ -1,32 +1,58 @@
-const content = document.getElementById("content");
-const status = document.getElementById("status");
-const rigs = window.rigCatalog;
+// this displays saved rigs and allow new rigs to be added.
+(async () => {
+    const content = document.getElementById("content");
+    const status = document.getElementById("status");
 
-if (!Array.isArray(rigs)) {
-    status.textContent = "Could not load the rig catalog.";
-} else if (rigs.length === 0) {
-    content.innerHTML = '<p class="empty-state">No rigs are available.</p>';
-} else {
-    content.replaceChildren();
-    content.className = "cards";
-    rigs.forEach(rig => {
-        const tile = document.createElement("a");
-        tile.className = "tile";
-        tile.href = `parts.html?rig=${encodeURIComponent(rig.id)}`;
+    let rigs = [];
 
-        const image = document.createElement("img");
-        image.className = "tile-picture";
-        image.src = rig.thumbnail;
-        image.alt = "";
+    function renderRigs() {
+        content.replaceChildren();
+        content.className = "cards";
 
-        const details = document.createElement("div");
-        details.className = "tile-details";
-        const title = document.createElement("h2");
-        title.textContent = rig.title;
-        const description = document.createElement("p");
-        description.textContent = "Select to view parts";
-        details.append(title, description);
-        tile.append(image, details);
-        content.appendChild(tile);
-    });
-}
+        if (rigs.length === 0) {
+            const empty = document.createElement("p");
+            empty.className = "empty-state";
+            empty.textContent = "No rigs yet. Add one above.";
+
+            content.append(empty);
+            return;
+        }
+
+        rigs.forEach(rig => {
+            const card = LocalCatalog.card(
+                rig,
+                `parts.html?rig=${encodeURIComponent(rig.id)}`,
+                rig.thumbnail,
+                "Select to view parts"
+            );
+
+            content.append(card);
+        });
+    }
+
+    try {
+        status.textContent = "Loading rigs…";
+
+        const catalog = await LocalCatalog.request("/api/catalog");
+
+        rigs = catalog.rigs;
+        renderRigs();
+
+        status.textContent = "";
+
+        const form = LocalCatalog.addForm("Rig", async title => {
+            const rig = await LocalCatalog.request("/api/rigs", {
+                title
+            });
+
+            rigs.push(rig);
+            renderRigs();
+        });
+
+        document.querySelector(".intro").after(form);
+
+    } catch (error) {
+        content.replaceChildren();
+        status.textContent = error.message;
+    }
+})();

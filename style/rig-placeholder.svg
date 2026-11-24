@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 155">
+    <rect width="260" height="155" fill="#202b30"/>
+
+    <g
+        fill="none"
+        stroke="#30aedb"
+        stroke-width="5"
+        stroke-linecap="round"
+    >
+        <path d="
+            M85 130h90
+            M100 130l20-100h20l20 100
+            M108 90h44
+            M114 60h32
+            M100 130l52-40
+            M108 90l38-30
+            M114 60l46 70
+            M130 30V17
+        "/>
+    </g>
+</svg>

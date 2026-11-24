@@ -1,0 +1,84 @@
+/* these are forms for adding rigs, parts and scans */
+.catalog-add-form,
+.catalog-scan-form {
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 0 0 24px;
+    padding: 16px 18px;
+    border: 1px solid #0093c9;
+    border-radius: 6px;
+    background: #191e21;
+}
+
+.catalog-add-form label,
+.catalog-scan-form label {
+    display: grid;
+    flex: 1;
+    gap: 8px;
+    min-width: 180px;
+    color: #ffffffde;
+    font-size: 14px;
+}
+
+.catalog-add-form input,
+.catalog-scan-form input {
+    width: 100%;
+    min-width: 0;
+    padding: 10px 12px;
+    border: 1px solid #49545a;
+    border-radius: 4px;
+    background: #202528;
+    color: #ffffff;
+    font: inherit;
+}
+
+/* these are green save buttons */
+.catalog-save-button {
+    min-height: 38px;
+    padding: 10px 14px;
+    border: 1px solid #00000061;
+    border-radius: 4px;
+    background: #00df3c;
+    color: #000000de;
+    cursor: pointer;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.catalog-save-button:hover {
+    background: #85faa4;
+}
+
+.catalog-save-button:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+/* this is for saving and error messages */
+.catalog-feedback {
+    flex-basis: 100%;
+    margin: 0;
+    color: #30aedb;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.catalog-feedback:empty {
+    display: none;
+}
+
+/* this is for keyboard focus */
+.catalog-add-form input:focus-visible,
+.catalog-scan-form input:focus-visible,
+.catalog-save-button:focus-visible {
+    outline: 2px solid #30aedb;
+    outline-offset: 3px;
+}
+
+/* this keeps rig thumbnails visible instead of cropping them */
+body[data-page="index"] .tile-picture {
+    object-fit: contain;
+}

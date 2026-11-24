@@ -1,0 +1,82 @@
+{
+    "rigs": [
+        {
+            "id": "subsea-flange-spool",
+            "title": "Subsea Flange Spool",
+            "thumbnail": "../rigs/subsea-flange-spool/thumbnail.svg",
+            "parts": [
+                {
+                    "id": "room",
+                    "title": "Room scans",
+                    "scans": [
+                        {
+                            "title": "Setup 008",
+                            "file": "../samples/balmoral-hub-setup-008.e57"
+                        },
+                        {
+                            "title": "Setup 009",
+                            "file": "../samples/balmoral-hub-setup-009.e57"
+                        }
+                    ]
+                },
+                {
+                    "id": "newpart-ae6d3f7324",
+                    "title": "NewPart",
+                    "scans": []
+                }
+            ]
+        },
+        {
+            "id": "newrig-c869b9ff62",
+            "title": "NewRig",
+            "thumbnail": "../style/rig-placeholder.svg",
+            "parts": []
+        },
+        {
+            "id": "anothernewrig-72d7af4a5a",
+            "title": "AnotherNewRig",
+            "thumbnail": "../style/rig-placeholder.svg",
+            "parts": [
+                {
+                    "id": "bigpart-db5e6fac0a",
+                    "title": "BigPart",
+                    "scans": [
+                        {
+                            "title": "BALMORAL-HUB-Setup-009",
+                            "file": "../samples/anothernewrig-72d7af4a5a/bigpart-db5e6fac0a/balmoral-hub-setup-009-1db64c6070.e57"
+                        },
+                        {
+                            "title": "BALMORAL-HUB-Setup-009",
+                            "file": "../samples/anothernewrig-72d7af4a5a/bigpart-db5e6fac0a/balmoral-hub-setup-009-b5649f9df2.e57"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "the-best-rig-2d5114f358",
+            "title": "The Best Rig",
+            "thumbnail": "../style/rig-placeholder.svg",
+            "parts": [
+                {
+                    "id": "the-best-part-1857bf585a",
+                    "title": "ThE best part",
+                    "scans": [
+                        {
+                            "title": "BALMORAL-HUB-Setup-009",
+                            "file": "../samples/the-best-rig-2d5114f358/the-best-part-1857bf585a/balmoral-hub-setup-009-81cc9b1754.e57"
+                        },
+                        {
+                            "title": "BALMORAL-HUB-Setup-009",
+                            "file": "../samples/the-best-rig-2d5114f358/the-best-part-1857bf585a/balmoral-hub-setup-009-25902566cc.e57"
+                        },
+                        {
+                            "title": "BALMORAL-HUB-Setup-008",
+                            "file": "../samples/the-best-rig-2d5114f358/the-best-part-1857bf585a/balmoral-hub-setup-008-83e78de954.e57"
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

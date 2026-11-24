@@ -1,71 +1,166 @@
-// Load the scan files listed for the selected rig and part.
+// this loads the selected part's scans and allow new E57 files to be saved.
 (() => {
     document.addEventListener("DOMContentLoaded", async () => {
         const params = new URLSearchParams(window.location.search);
-        const context = document.getElementById("selectionContext");
-        const uploadStatus = document.getElementById("uploadStatus");
 
+        // The archive can still be opened without selecting a part.
         if (!params.has("rig") && !params.has("part")) {
             return;
         }
 
-        context.hidden = false;
+        let context = document.getElementById("selectionContext");
 
-        const rig = window.rigCatalog?.find(
-            item => item.id === params.get("rig")
-        );
+        if (!context) {
+            context = document.createElement("p");
+            context.id = "selectionContext";
+            context.className = "intro-copy";
 
-        if (!rig) {
-            context.textContent =
-                "Rig not found. Return to the rigs page.";
-            return;
+            document.querySelector(".intro").after(context);
         }
 
-        context.textContent = `Loading parts for ${rig.title}…`;
+        context.hidden = false;
+
+        const uploadStatus = document.getElementById("uploadStatus");
 
         try {
-            // Load the selected rig's parts.js file.
-            await new Promise((resolve, reject) => {
-                const script = document.createElement("script");
+            const catalog = await LocalCatalog.request("/api/catalog");
 
-                script.src = rig.partsFile;
-                script.onload = resolve;
-                script.onerror = () => reject(
-                    new Error(`Could not load parts for ${rig.title}.`)
-                );
+            const rig = catalog.rigs.find(
+                item => item.id === params.get("rig")
+            );
 
-                document.head.appendChild(script);
-            });
-
-            if (!Array.isArray(window.rigParts)) {
-                throw new Error("The parts catalog is missing or invalid.");
-            }
-
-            const part = window.rigParts.find(
+            const part = rig?.parts.find(
                 item => item.id === params.get("part")
             );
 
-            if (!part) {
-                throw new Error("The selected part could not be found.");
+            if (!rig || !part) {
+                throw new Error(
+                    "Selected rig or part not found. Return home and select it again."
+                );
             }
 
             context.textContent = `${rig.title} — ${part.title}`;
 
-            const entries = part.scans || [];
-
-            if (entries.length === 0) {
-                uploadStatus.textContent =
-                    "No scan files are listed for this part.";
-                return;
+            if (typeof handleFiles !== "function") {
+                throw new Error("The archive script.js has not loaded.");
             }
 
-            let fetched = 0;
+            // Create the persistent scan upload form.
+            const form = document.createElement("form");
+            form.className = "catalog-scan-form";
+
+            const label = document.createElement("label");
+            label.textContent = "Save E57 scans to this part";
+
+            const input = document.createElement("input");
+            input.type = "file";
+            input.accept = ".e57";
+            input.multiple = true;
+            input.required = true;
+
+            label.append(input);
+
+            const button = document.createElement("button");
+            button.type = "submit";
+            button.className = "catalog-save-button";
+            button.textContent = "Save scans to project";
+
+            const feedback = document.createElement("p");
+            feedback.className = "catalog-feedback";
+            feedback.setAttribute("role", "status");
+
+            form.append(label, button, feedback);
+            context.after(form);
+
+            // Pass a file to the existing archive and parser.
+            async function preview(file) {
+                await handleFiles([file]);
+            }
+
+            // Save newly selected scans to this part.
+            form.addEventListener("submit", async event => {
+                event.preventDefault();
+
+                const files = Array.from(input.files);
+
+                button.disabled = true;
+                input.disabled = true;
+
+                let saved = 0;
+                const failures = [];
+                const previewFailures = [];
+
+                try {
+                    for (const file of files) {
+                        try {
+                            feedback.textContent =
+                                `Saving ${file.name}…`;
+
+                            await LocalCatalog.uploadScan(
+                                rig.id,
+                                part.id,
+                                file,
+                                percent => {
+                                    feedback.textContent =
+                                        `Saving ${file.name}: ${percent}%` +
+                                        (percent === 100
+                                            ? " — finishing…"
+                                            : "");
+                                }
+                            );
+
+                            saved++;
+
+                            feedback.textContent =
+                                `${file.name} saved. Reading preview…`;
+
+                            try {
+                                await preview(file);
+                            } catch (error) {
+                                console.error("Preview failed:", error);
+                                previewFailures.push(file.name);
+                            }
+
+                        } catch (error) {
+                            failures.push(
+                                `${file.name}: ${error.message}`
+                            );
+                        }
+                    }
+
+                    feedback.textContent =
+                        `${saved} scan${saved === 1 ? "" : "s"} saved in the project.`;
+
+                    if (previewFailures.length > 0) {
+                        feedback.textContent +=
+                            " Saved but could not preview: " +
+                            previewFailures.join(", ") + ".";
+                    }
+
+                    if (failures.length > 0) {
+                        feedback.textContent +=
+                            " Not saved: " + failures.join("; ");
+                    }
+
+                    input.value = "";
+
+                } finally {
+                    input.disabled = false;
+                    button.disabled = false;
+                }
+            });
+
+            // this reads this part's previously saved scans.
+            // this processes files individually rather than fetching them all at once.
+            button.disabled = true;
+            input.disabled = true;
+
+            const entries = part.scans || [];
             const failures = [];
 
-            // Load one file at a time to limit peak memory use.
             for (const entry of entries) {
                 uploadStatus.textContent =
-                    `Loading ${entry.title || entry.file}…`;
+                    `Reading ${entry.title || entry.file}…`;
 
                 try {
                     const url = new URL(
@@ -84,11 +179,12 @@
 
                     if (contentType.includes("text/html")) {
                         throw new Error(
-                            "The server returned HTML instead of a scan."
+                            "The path returned a page instead of a scan."
                         );
                     }
 
                     const blob = await response.blob();
+
                     const filename = decodeURIComponent(
                         url.pathname.split("/").pop()
                     );
@@ -97,27 +193,38 @@
                         type: blob.type
                     });
 
-                    // Use the existing archive/parser functionality.
-                    await handleFiles([file]);
-                    fetched++;
+                    await preview(file);
+
                 } catch (error) {
                     console.error(
-                        "Could not load scan:",
+                        "Could not open scan:",
                         entry.file,
                         error
                     );
 
-                    failures.push(entry.title || entry.file);
+                    failures.push(
+                        `${entry.title || entry.file}: ${error.message}`
+                    );
                 }
+            }
+
+            if (entries.length === 0) {
+                uploadStatus.textContent =
+                    "No saved scans for this part. Use Save scans to project above.";
+            } else {
+                uploadStatus.textContent =
+                    "Finished processing the listed scan files. " +
+                    "Check the archive for previews and any parser errors.";
             }
 
             if (failures.length > 0) {
                 uploadStatus.textContent +=
-                    ` Could not load: ${failures.join(", ")}.`;
-            } else if (fetched > 0) {
-                uploadStatus.textContent +=
-                    " Finished reading the listed files.";
+                    " Could not read: " + failures.join("; ");
             }
+
+            input.disabled = false;
+            button.disabled = false;
+
         } catch (error) {
             console.error("Could not load selected part:", error);
             context.textContent = error.message;
