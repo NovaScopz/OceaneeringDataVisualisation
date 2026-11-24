@@ -14,7 +14,7 @@ HTML/JS LOCALLY HOSTED APPLICATION
 # HOW TO RUN
 Open `pages/interactionpg.html` in your web browser.
 Upload scans or images using the upload button or drag and drop.
-Select a left scan and right scan to compare them side by side.
+Open the comparison view, use Add View to choose how many scan viewports to show, and select a file in each viewport.
 
 
 
@@ -95,9 +95,9 @@ PAGES FOLDER (pages/):
     - Provides two navigation tabs: "Scan Archive" and "Side-by-Side 3D".
     - "Scan Archive": Manual upload area (drag-and-drop or file picker) for .e57, 
       .ply, .xyz point clouds or 2D images. Displays uploaded scans as cards with 
-      mini-canvas 3D previews and role-assignment buttons ("Set Left", "Set Right").
-    - "Side-by-Side 3D": Dual WebGL viewports displaying Scan A (Left) and Scan B (Right) 
-      with synchronized camera orbit/pan/zoom, point size slider, and reset view.
+      colored point-cloud previews.
+    - "Side-by-Side 3D": A flexible set of WebGL viewports with a file selector in each, 
+      synchronized camera orbit/pan/zoom, point size slider, and reset view.
   * Connections:
     - Scripts:
       * ../scripts/e57-parser.js (file decoder for .e57, .ply, .xyz)
@@ -151,9 +151,9 @@ SCRIPTS FOLDER (scripts/):
     - Orbit camera: Left-click drag to rotate, right-click/shift-drag to pan, 
       mouse wheel to zoom.
     - Camera synchronization: onCameraChange callback mirrors camera angles between 
-      dual viewports.
+      active viewports.
     - Point size adjustment and reset view.
-  * Connection: Exposes "PointCloudViewer" class instantiated in "script.js" (viewerA, viewerB) 
+  * Connection: Exposes "PointCloudViewer" class instantiated in "script.js" for each viewport 
     and "heatmap.js" (viewer).
 
 - scripts/script.js
@@ -161,10 +161,10 @@ SCRIPTS FOLDER (scripts/):
   * Capabilities:
     - Handles file input and drag-and-drop.
     - Dispatches files to "window.E57Parser".
-    - Manages the "scans" array and active Left/Right selections.
-    - Renders archive cards with live mini-WebGL canvases.
+    - Manages the "scans" array and per-viewport file selections.
+    - Renders archive cards with colored point-cloud previews.
     - Controls tab switching between Archive and Side-by-Side.
-    - Drives viewerA and viewerB instances.
+    - Creates and manages viewport tiles.
 
 - scripts/heatmap.js
   * Purpose: Logic controller for "pages/heatmap.html".

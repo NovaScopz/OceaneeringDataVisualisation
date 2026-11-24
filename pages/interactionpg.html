@@ -71,14 +71,6 @@
             <section id="panelSideBySide" class="view-panel">
                 <div class="viewport-toolbar">
                     <div class="toolbar-group">
-                        <label class="tool-label">Left:</label>
-                        <select id="selectScanA" class="scan-select select-left"></select>
-
-                        <label class="tool-label" style="margin-left: 10px;">Right:</label>
-                        <select id="selectScanB" class="scan-select select-right"></select>
-                    </div>
-
-                    <div class="toolbar-group">
                         <label class="tool-checkbox">
                             <input type="checkbox" id="chkSync" checked>
                             <span>Sync Cameras</span>
@@ -90,27 +82,42 @@
                         </div>
 
                         <button id="btnReset" class="tool-btn" type="button">Reset View</button>
+                        <button id="btnAddView" class="tool-btn" type="button">Add View</button>
+                        <span id="viewportLimitError" class="toolbar-error" role="status" aria-live="polite" hidden>
+                            Maximum of 3 views reached.
+                        </span>
                     </div>
                 </div>
 
-                <div class="split-view">
+                <div id="viewportGrid" class="split-view">
                     <div class="viewport-box">
+                        <div class="viewport-box-toolbar">
+                            <label class="tool-label">View 1:</label>
+                            <select id="selectScanA" class="scan-select select-left"></select>
+                            <button id="btnRemoveA" class="tool-btn" type="button">Remove</button>
+                        </div>
                         <canvas id="canvasA" class="viewport-canvas"></canvas>
                         <div class="viewport-label label-left">
-                            <div id="titleA" class="label-title">Left Viewport</div>
+                            <div id="titleA" class="label-title">View 1</div>
                             <div id="metaA" class="label-meta">No scan selected</div>
                         </div>
                     </div>
 
                     <div class="viewport-box">
+                        <div class="viewport-box-toolbar">
+                            <label class="tool-label">View 2:</label>
+                            <select id="selectScanB" class="scan-select select-right"></select>
+                            <button id="btnRemoveB" class="tool-btn" type="button">Remove</button>
+                        </div>
                         <canvas id="canvasB" class="viewport-canvas"></canvas>
                         <div class="viewport-label label-right">
-                            <div id="titleB" class="label-title">Right Viewport</div>
+                            <div id="titleB" class="label-title">View 2</div>
                             <div id="metaB" class="label-meta">No scan selected</div>
                         </div>
                     </div>
                 </div>
             </section>
+
         </main>
     </body>
 </html>

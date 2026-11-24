@@ -504,32 +504,66 @@ select {
     color: #FFFFFF;
 }
 
+.toolbar-error {
+    color: #ff8a80;
+    font-size: 12px;
+}
+
 .split-view {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
+    display: flex;
+    flex-wrap: wrap;
     gap: 1px;
     background: #264350;
     border: 1px solid #264350;
     border-radius: 0 0 6px 6px;
     overflow: hidden;
-    height: 540px;
+    min-height: 540px;
 }
 
 .viewport-box {
     position: relative;
     background: #0c0e10;
-    height: 100%;
+    height: 540px;
+    min-width: min(100%, 300px);
+    flex: 1 1 calc(33.333% - 1px);
+    display: flex;
+    flex-direction: column;
+}
+
+.viewport-box-toolbar {
+    display: flex;
+    align-items: center;
+    gap: clamp(4px, 1vw, 10px);
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    padding: clamp(6px, 1vw, 10px);
+    background: #181f24;
+    border-bottom: 1px solid #264350;
+}
+
+.viewport-box-toolbar .tool-label,
+.viewport-box-toolbar .tool-btn {
+    flex: 0 0 auto;
+    white-space: nowrap;
+}
+
+.viewport-box-toolbar .scan-select {
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: none;
 }
 
 .viewport-canvas {
     width: 100%;
-    height: 100%;
+    height: 0;
+    flex: 1;
     display: block;
 }
 
 .viewport-label {
     position: absolute;
-    top: 10px;
+    top: 52px;
     left: 12px;
     pointer-events: none;
     background: rgba(17, 17, 17, 0.75);
@@ -670,9 +704,8 @@ select {
    RESPONSIVE DESIGN
    ========================================================================== */
 @media (max-width: 800px) {
-    .split-view {
-        grid-template-columns: 1fr;
-        height: 680px;
+    .viewport-box {
+        flex-basis: calc(50% - 1px);
     }
 }
 
@@ -683,5 +716,8 @@ select {
     .upload-panel {
         flex-wrap: wrap;
         gap: 10px 12px;
+    }
+    .viewport-box {
+        flex-basis: 100%;
     }
 }

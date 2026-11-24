@@ -256,7 +256,7 @@ class PointCloudViewer {
         c.addEventListener("wheel", (e) => {
             e.preventDefault();
             const factor = e.deltaY < 0 ? 0.9 : 1.1;
-            this.camera.distance = Math.max(0.1, Math.min(30.0, this.camera.distance * factor));
+            this.camera.distance = Math.max(0.1, Math.min(10000.0, this.camera.distance * factor));
             if (this.onCameraChange) this.onCameraChange(this.camera);
             this.render();
         }, { passive: false });
@@ -287,7 +287,13 @@ class PointCloudViewer {
         if (this.pointCount === 0) return;
 
         const aspect = (this.canvas.width || 1) / (this.canvas.height || 1);
-        const proj = Mat4.perspective(Mat4.create(), this.camera.fov, aspect, 0.01, 50.0);
+        const proj = Mat4.perspective(
+            Mat4.create(),
+            this.camera.fov,
+            aspect,
+            0.01,
+            Math.max(50.0, this.camera.distance * 2)
+        );
 
         // compute eye position from spherical angles
         const d = this.camera.distance;
