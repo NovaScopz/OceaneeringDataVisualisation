@@ -8,7 +8,8 @@
             "type": "chrome",
             "request": "launch",
             "name": "Open index.html",
-            "file": "d:\\Oceaneering project\\OceaneeringDataVisualisation\\pages\\index.html"
+            //"file": "d:\\Oceaneering project\\OceaneeringDataVisualisation\\pages\\index.html"
+            "file": "C:\\Users\\Liamw\\Downloads\\Oceaneeringsite\\OceaneeringDataVisualisation\\pages\\index.html"
         }
     ]
 }

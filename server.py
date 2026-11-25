@@ -9,7 +9,7 @@ import uuid
 
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import parse_qs, unquote, urlsplit
 
 
 ROOT = Path(__file__).resolve().parent
@@ -161,7 +161,11 @@ class Handler(SimpleHTTPRequestHandler):
                     length
                 )
 
-            if route.path not in ("/api/rigs", "/api/parts"):
+            if route.path not in (
+                "/api/rigs",
+                "/api/parts",
+                "/api/scans/delete"
+            ):
                 return self.reply(404, {
                     "error": "Unknown action."
                 })
@@ -172,6 +176,18 @@ class Handler(SimpleHTTPRequestHandler):
                 })
 
             data = json.loads(self.rfile.read(length))
+
+            if route.path == "/api/scans/delete":
+                try:
+                    return self.delete_scan(data)
+                except OSError:
+                    return self.reply(500, {
+                        "error": (
+                            "Could not delete the scan. Check folder permissions "
+                            "and available disk space."
+                        )
+                    })
+
             title = data.get("title", "")
 
             if (
@@ -229,6 +245,93 @@ class Handler(SimpleHTTPRequestHandler):
                     "and available disk space."
                 )
             })
+
+    # Delete a scan only when it is referenced by the requested part.
+    def delete_scan(self, data):
+        rig_id = data.get("rig")
+        part_id = data.get("part")
+        file_reference = data.get("file")
+
+        if not all(
+            isinstance(value, str) and value
+            for value in (rig_id, part_id, file_reference)
+        ):
+            raise ValueError("A rig, part, and scan file are required.")
+
+        with LOCK:
+            catalog = read_catalog()
+            part = find_part(catalog, rig_id, part_id)
+            entries = part["scans"]
+            entry_index = next(
+                (
+                    index for index, entry in enumerate(entries)
+                    if entry.get("file") == file_reference
+                ),
+                None
+            )
+
+            if entry_index is None:
+                return self.reply(404, {
+                    "error": "That scan is no longer in the catalog."
+                })
+
+            reference = urlsplit(file_reference)
+
+            if (
+                reference.scheme
+                or reference.netloc
+                or reference.query
+                or reference.fragment
+            ):
+                raise ValueError("Invalid scan file path.")
+
+            target = (
+                ROOT / "pages" / unquote(reference.path)
+            ).resolve()
+            samples_root = (ROOT / "samples").resolve()
+
+            if not target.is_relative_to(samples_root):
+                raise ValueError(
+                    "Only scan files inside the samples folder can be deleted."
+                )
+
+            if target.exists() and not target.is_file():
+                raise ValueError("The scan path is not a file.")
+
+            staged_file = None
+
+            if target.is_file():
+                staged_file = target.with_name(
+                    f".{target.name}.{uuid.uuid4().hex}.deleting"
+                )
+                target.replace(staged_file)
+
+            del entries[entry_index]
+
+            try:
+                save_catalog(catalog)
+            except Exception:
+                if staged_file and staged_file.exists():
+                    staged_file.replace(target)
+                raise
+
+            warning = None
+
+            if staged_file:
+                try:
+                    staged_file.unlink()
+                except OSError:
+                    warning = (
+                        "The scan was removed from the catalog, but its "
+                        "file could not be permanently deleted."
+                    )
+
+        result = {"deleted": True}
+
+        if warning:
+            result["warning"] = warning
+
+        return self.reply(200, result)
 
     # Copy an uploaded E57 into this part's scan folder.
     def save_scan(self, query, length):

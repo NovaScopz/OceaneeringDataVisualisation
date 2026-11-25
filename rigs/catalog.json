@@ -30,7 +30,13 @@
             "id": "newrig-c869b9ff62",
             "title": "NewRig",
             "thumbnail": "../style/rig-placeholder.svg",
-            "parts": []
+            "parts": [
+                {
+                    "id": "part01-24be68e0cf",
+                    "title": "Part01",
+                    "scans": []
+                }
+            ]
         },
         {
             "id": "anothernewrig-72d7af4a5a",

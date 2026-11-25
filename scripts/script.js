@@ -173,7 +173,7 @@ function switchTab(tab) {
 }
 
 // process uploaded files
-async function handleFiles(files) {
+async function handleFiles(files, catalogRef = null) {
     uploadStatus.textContent = `Reading ${files.length} file${files.length > 1 ? "s" : ""}...`;
     let added = 0;
 
@@ -187,21 +187,21 @@ async function handleFiles(files) {
                 const parsed = window.E57Parser.parseE57(buf);
                 parsed.id = `scan-${nextScanId++}`;
                 parsed.name = f.name;
-                addScan(parsed);
+                addScan(parsed, catalogRef);
                 added++;
             } else if (ext === "ply") {
                 const buf = await f.arrayBuffer();
                 const parsed = window.E57Parser.parsePLY(buf);
                 parsed.id = `scan-${nextScanId++}`;
                 parsed.name = f.name;
-                addScan(parsed);
+                addScan(parsed, catalogRef);
                 added++;
             } else if (["xyz", "pts"].includes(ext)) {
                 const txt = await f.text();
                 const parsed = window.E57Parser.parseXYZ(txt);
                 parsed.id = `scan-${nextScanId++}`;
                 parsed.name = f.name;
-                addScan(parsed);
+                addScan(parsed, catalogRef);
                 added++;
             } else if (f.type.startsWith("image/")) {
                 //simple 2d image support
@@ -213,7 +213,7 @@ async function handleFiles(files) {
                     url: url,
                     pointCount: 0
                 };
-                addScan(imgScan);
+                addScan(imgScan, catalogRef);
                 added++;
             } else {
                 uploadStatus.textContent = `Skipped ${f.name} (unsupported format)`;
@@ -232,7 +232,8 @@ async function handleFiles(files) {
 }
 
 // add scan object to array
-function addScan(s) {
+function addScan(s, catalogRef = null) {
+    if (catalogRef) s.catalogRef = catalogRef;
     if (s.positions) assignScanColor(s, nextScanColorIndex++);
     scans.push(s);
     if (!scanA && s.positions && viewportBoxA.isConnected) scanA = s;
@@ -326,8 +327,31 @@ function renderGrid() {
 
         const btnDel = document.createElement("button");
         btnDel.className = "remove-image";
-        btnDel.textContent = "Remove";
-        btnDel.addEventListener("click", () => removeScan(s.id));
+        btnDel.textContent = "Delete";
+        btnDel.addEventListener("click", async () => {
+            const message = s.catalogRef
+                ? `Permanently delete "${s.name}" and its file?`
+                : `Remove "${s.name}" from the archive? This will only remove it from the screen.`;
+
+            if (!window.confirm(message)) return;
+
+            if (!s.catalogRef) {
+                removeScan(s.id);
+                return;
+            }
+
+            btnDel.disabled = true;
+
+            try {
+                const result = await LocalCatalog.deleteScan(s.catalogRef);
+
+                if (result.warning) window.alert(result.warning);
+                removeScan(s.id);
+            } catch (error) {
+                window.alert(error.message);
+                btnDel.disabled = false;
+            }
+        });
 
         btns.appendChild(btnDel);
 

@@ -37,6 +37,9 @@ window.LocalCatalog = {
         return result;
     },
 
+    deleteScan(scan) {
+        return this.request("/api/scans/delete", scan);
+    },
 
     // this create the name field and button for adding a rig or part.
     addForm(label, onSave) {
@@ -94,7 +97,6 @@ window.LocalCatalog = {
 
         return form;
     },
-
 
     // this creates a clickable rig or part card.
     card(item, href, thumbnail, description) {

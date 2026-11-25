@@ -73,8 +73,12 @@
             context.after(form);
 
             // Pass a file to the existing archive and parser.
-            async function preview(file) {
-                await handleFiles([file]);
+            async function preview(file, entry) {
+                await handleFiles([file], {
+                    rig: rig.id,
+                    part: part.id,
+                    file: entry.file
+                });
             }
 
             // Save newly selected scans to this part.
@@ -96,7 +100,7 @@
                             feedback.textContent =
                                 `Saving ${file.name}…`;
 
-                            await LocalCatalog.uploadScan(
+                            const entry = await LocalCatalog.uploadScan(
                                 rig.id,
                                 part.id,
                                 file,
@@ -115,7 +119,7 @@
                                 `${file.name} saved. Reading preview…`;
 
                             try {
-                                await preview(file);
+                                await preview(file, entry);
                             } catch (error) {
                                 console.error("Preview failed:", error);
                                 previewFailures.push(file.name);
@@ -193,7 +197,7 @@
                         type: blob.type
                     });
 
-                    await preview(file);
+                    await preview(file, entry);
 
                 } catch (error) {
                     console.error(

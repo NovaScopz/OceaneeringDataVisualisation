@@ -170,6 +170,10 @@ select {
     transition: background 0.2s;
 }
 
+#panelArchive .upload-panel {
+    display: none;
+}
+
 .upload-panel.drag-over {
     background: #1e8bb5;
     outline: 2px dashed #00DF3C;
